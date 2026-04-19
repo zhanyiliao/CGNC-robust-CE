@@ -46,3 +46,15 @@ python split_dataset.py [資料集名稱]
 ├── split_dataset.py
 └── ...
 ```
+
+---
+
+## 📂 輸出結果
+
+執行後，程式會在 splits/ 目錄下建立一個以「資料集名稱與時間戳記」命名的子資料夾（例如：splits/diabetes_20250101120000/），其中包含：
+
+* train.csv: 標準化後的訓練集。
+* test.csv: 標準化後的測試集。
+* scaler.pkl: 保存的 StandardScaler 模型，供預測時對新資料進行同樣的轉換。
+* meta.ini: 紀錄本次切分的參數（目標欄位、隨機種子等）。
+
