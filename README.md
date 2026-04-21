@@ -1,7 +1,3 @@
-可以，以下是已根據論文內容語意全面校正後的 **英文版 README（可直接替換）**。我保留你的原始結構，但將關鍵術語、數學語意與方法描述對齊論文，使其在學術與實作層面都一致。
-
----
-
 ## Execution Workflow
 
 This project consists of three main stages: data preprocessing, model structure learning and parameter estimation, and robust counterfactual explanation.
@@ -63,15 +59,15 @@ python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 
 In the CGNC framework, each continuous feature is modeled using a **class-conditional linear Gaussian distribution**:
 
-[
+$$
 X_i \mid X_{P_i}, Y = c \sim \mathcal{N}(\mu_{i|c}, \sigma^2_{i|c}),
-]
+$$
 
 where the conditional mean is expressed as a linear function of its parent variables:
 
-[
+$$
 \mu_{i|c} = \sum_{j \in P_i} w_{ij}^{(c)} X_j + b_i^{(c)}.
-]
+$$
 
 This formulation captures conditional dependencies among features while maintaining tractable likelihood computation. The class variable acts as a parent of all feature nodes, consistent with the CGNC structure.
 
@@ -112,19 +108,19 @@ python run_search.py <config_path> [options]
 This stage solves a **robust optimization problem** to generate counterfactual explanations.
 
 Given a factual instance ( x_{\text{fac}} ) such that:
-[
+$$
 P(Y=1 \mid x_{\text{fac}}) < \tau,
-]
+$$
 the goal is to find a minimal perturbation ( x ) that satisfies:
-[
+$$
 H(x) \geq \tau',
-]
+$$
 where ( H(x) ) is the log-relative likelihood.
 
 The optimization objective minimizes the distance:
-[
+$$
 d(x, x_{\text{fac}}) = |\Sigma_0^{-1/2}(x - x_{\text{fac}})|_p,
-]
+$$
 which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened space of class 0.
 
 ---
@@ -132,13 +128,13 @@ which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened s
 ### Robustness Formulation
 
 To ensure stability under implementation uncertainty, the solution must satisfy:
-[
+$$
 H(x + \delta) \geq \tau', \quad \forall \delta \in \mathcal{U}*\gamma,
-]
+$$
 where the uncertainty set is defined as:
-[
+$$
 \mathcal{U}*\gamma = {\delta \mid |\delta|_{p,\Sigma_0^{-1/2}} \leq \gamma}.
-]
+$$
 
 This results in a **semi-infinite optimization problem**, which is solved using a **cutting-set procedure**:
 
