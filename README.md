@@ -8,7 +8,7 @@
 
 #### 1. 執行指令
 ```bash
-python split_dataset.py [dataset_name] [--test_size TEST_SIZE] [--random_state SEED]
+python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state SEED]
 ```
 
 #### 2. 參數說明
@@ -30,7 +30,7 @@ python split_dataset.py [dataset_name] [--test_size TEST_SIZE] [--random_state S
 
 #### 1. 執行指令
 ```bash
-python generate_model.py [source_dir] --structure [NB|TAN|BAN] [options]
+python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 ```
 
 #### 2. 參數說明
@@ -53,7 +53,7 @@ python generate_model.py [source_dir] --structure [NB|TAN|BAN] [options]
 
 #### 1. 執行指令
 ```bash
-python run_search.py [config_path] [options]
+python run_search.py <config_path> [options]
 ```
 
 #### 2. 參數說明
