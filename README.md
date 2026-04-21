@@ -232,7 +232,3 @@ Unlike post-hoc counterfactual methods, this framework integrates:
 * **Robust recourse guarantees** via adversarial optimization
 
 This ensures that generated counterfactuals are not only minimal, but also **structurally coherent and robust to perturbations**.
-
----
-
-如果你下一步想再進一步優化，我可以幫你做「論文對應 mapping 版 README」（例如每一段對應 Chapter 3 / 4 的哪個 formulation），那會更適合放在研究型 repo。
