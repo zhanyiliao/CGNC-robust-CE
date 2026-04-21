@@ -2,7 +2,7 @@
 
 本專案分為三個主要階段：資料預處理、模型結構學習與參數擬合、以及反事實解釋求解。
 
-### 第一階段：資料集切分與標準化 (Data Splitting)
+### Step 1: Data Splitting
 
 使用 `split_dataset.py` 處理 `datasets/` 目錄下的原始 CSV 資料。此腳本會自動進行特徵標準化（Standard Scaling）並確保分類標籤的分層抽樣（Stratified Split）。
 
@@ -24,7 +24,7 @@ python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state S
 
 ---
 
-### 第二階段：模型訓練與結構學習 (Model Training)
+### Step 2: Model Training
 
 使用 `generate_model.py` 訓練 **Conditional Gaussian Network (CGN)** 模型。系統將根據指定的結構類型學習特徵間的依賴關係，並計算各節點在不同類別下的迴歸參數。
 
@@ -47,7 +47,7 @@ python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 
 ---
 
-### 第三階段：反事實解釋生成 (Counterfactual Explanation)
+### Step 3: Counterfactual Explanation
 
 使用 `run_search.py` 針對預測結果為負向（Label 0）的樣本進行求解。利用數學優化方法，在滿足預算限制的前提下，尋找能使預測翻轉為正向（Label 1）的最小特徵擾動。
 
