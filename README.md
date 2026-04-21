@@ -108,19 +108,25 @@ python run_search.py <config_path> [options]
 This stage solves a **robust optimization problem** to generate counterfactual explanations.
 
 Given a factual instance ( x_{\text{fac}} ) such that:
+
 $$
 P(Y=1 \mid x_{\text{fac}}) < \tau,
 $$
+
 the goal is to find a minimal perturbation ( x ) that satisfies:
+
 $$
 H(x) \geq \tau',
 $$
+
 where ( H(x) ) is the log-relative likelihood.
 
 The optimization objective minimizes the distance:
+
 $$
 d(x, x_{\text{fac}}) = |\Sigma_0^{-1/2}(x - x_{\text{fac}})|_p,
 $$
+
 which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened space of class 0.
 
 ---
@@ -128,10 +134,13 @@ which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened s
 ### Robustness Formulation
 
 To ensure stability under implementation uncertainty, the solution must satisfy:
+
 $$
 H(x + \delta) \geq \tau', \quad \forall \delta \in \mathcal{U}*\gamma,
 $$
+
 where the uncertainty set is defined as:
+
 $$
 \mathcal{U}*\gamma = {\delta \mid |\delta|_{p,\Sigma_0^{-1/2}} \leq \gamma}.
 $$
