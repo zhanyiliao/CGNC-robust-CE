@@ -49,17 +49,17 @@ python generate_model.py [source_dir] --structure [NB|TAN|BAN] [options]
 
 ### 第三階段：反事實解釋生成 (Counterfactual Explanation)
 
-使用 `main.py` 針對預測結果為負向（Label 0）的樣本進行求解。利用數學優化方法，在滿足預算限制的前提下，尋找能使預測翻轉為正向（Label 1）的最小特徵擾動。
+使用 `run_search.py` 針對預測結果為負向（Label 0）的樣本進行求解。利用數學優化方法，在滿足預算限制的前提下，尋找能使預測翻轉為正向（Label 1）的最小特徵擾動。
 
 #### 1. 執行指令
 ```bash
-python main.py [config_path] [options]
+python run_search.py [config_path] [options]
 ```
 
 #### 2. 參數說明
 * **config_path**：第二階段產生的模型 JSON 檔案路徑。
 * **-th, --threshold**：判定為正向類別的決策門檻，預設為 `0.5`。
-* **-b, --budget**：擾動預算（L2 Norm 限制），預設為 `0.01`。
+* **-b, --budget**：擾動預算（$$L2$$ Norm 限制），預設為 `0.01`。
 * **-sec, --sections**：分段線性近似的區間數量，預設為 `20`。
 * **-rlx, --relaxed**：啟用鬆弛限制以加速優化求解。
 * **-v, --verbose**：顯示 Gurobi 優化器詳細求解進度。
