@@ -35,26 +35,37 @@ python split_dataset.py [資料集名稱]
 
 ---
 
-## 📂 資料夾結構 (Data Directory)
-執行前請確保您的資料目錄結構如下：
-```text
-.
-├── dataset/
-│   ├── BankNote_Authentication.csv
-│   ├── diabetes.csv
-│   └── ionosphere.csv
-├── split_dataset.py
-└── ...
+## 🚀 步驟二：模型訓練 (Model Training)
+
+使用 `generate_model.py` 根據第一步生成的資料訓練 **CGN (Conditional Gaussian Network)** 模型。程式會學習特徵間的依賴關係，並導出模型參數為 JSON 檔案。
+
+### 1. 執行指令
+```bash
+python generate_model.py [資料切分目錄] --structure [NB|TAN|BAN] [其他參數]
 ```
+
+### 2. 參數說明
+* **`source_dir` (必要)**：第一步產生的資料夾路徑（例如：`splits/banknote_20250101120000`）。
+* **`-s, --structure` (必要)**：選擇圖形結構類型：
+    * `NB` (Naive Bayes)：樸素貝氏，特徵間彼此獨立。
+    * `TAN` (Tree Augmented Naive Bayes)：以最大生成樹 (MST) 建立特徵間的樹狀依賴。
+    * `BAN` (Bayesian Augmented Naive Bayes)：使用 **NOTEARS 演算法** 學習更複雜的貝氏網路。
+* **`-k, --max-parents` (僅限 BAN)**：限制每個節點的最大父節點數量。
+* **`-o, --output_dir`**：模型存檔目錄，預設為 `cgn_configs/`。
+
+### 3. 三種結構的原理與適用情境
+
+* **NB**：最簡單，計算速度最快，但不考慮特徵相關性。
+* **TAN**：利用**互資訊 (Mutual Information)** 捕捉特徵間最強的連結，適合一般分類任務。
+* **BAN**：最強大，利用 **L2 規則化的線性 NOTEARS** 進行因果結構發現，能捕捉複雜的非對稱依賴。
 
 ---
 
-## 📂 輸出結果
+## 📂 輸出成果 (Outputs)
 
-執行後，程式會在 splits/ 目錄下建立一個以「資料集名稱與時間戳記」命名的子資料夾（例如：splits/diabetes_20250101120000/），其中包含：
+執行後，程式會在 `cgn_configs/` 中生成一個 JSON 模型檔。命名規則為：`[資料集]_[結構]_model.json`。
 
-* train.csv: 標準化後的訓練集。
-* test.csv: 標準化後的測試集。
-* scaler.pkl: 保存的 StandardScaler 模型，供預測時對新資料進行同樣的轉換。
-* meta.ini: 紀錄本次切分的參數（目標欄位、隨機種子等）。
-
+**JSON 內容包含：**
+* **元數據**：來源路徑、選用結構、目標標籤、先驗機率 (`prior_1`)。
+* **模型參數 (`parameters`)**：
+    * 針對每個節點，分別紀錄類別為 0 與 1 時的迴歸係數 (`coefficient`)、截距 (`intercept`) 與標準差 (`std_dev`)。
