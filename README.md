@@ -1,70 +1,186 @@
-## 專案執行流程 (Execution Workflow)
+可以，以下是已根據論文內容語意全面校正後的 **英文版 README（可直接替換）**。我保留你的原始結構，但將關鍵術語、數學語意與方法描述對齊論文，使其在學術與實作層面都一致。
 
-本專案分為三個主要階段：資料預處理、模型結構學習與參數擬合、以及反事實解釋求解。
+---
+
+## Execution Workflow
+
+This project consists of three main stages: data preprocessing, model structure learning and parameter estimation, and robust counterfactual explanation.
+
+---
 
 ### Step 1: Data Splitting
 
-使用 `split_dataset.py` 處理 `datasets/` 目錄下的原始 CSV 資料。此腳本會自動進行特徵標準化（Standard Scaling）並確保分類標籤的分層抽樣（Stratified Split）。
+The script `split_dataset.py` is used to process raw CSV datasets located in the `datasets/` directory. This step performs data normalization and prepares the dataset for subsequent probabilistic modeling and distance-based optimization.
 
-#### 1. 執行指令
+#### 1. Command
+
 ```bash
 python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state SEED]
 ```
 
-#### 2. 參數說明
-* **dataset (位置參數)**：指定欲使用的資料集，可選項為 `banknote`, `diabetes`, `ionosphere`。
-* **--test_size**：測試集所佔比例，預設值為 `0.1`。
-* **--random_state**：隨機數種子，用於確保實驗可重複性。若未指定則由系統隨機產生。
+#### 2. Arguments
 
-#### 3. 輸出結果
-程式將於 `splits/` 目錄下建立以時間戳記命名的子資料夾，內容包含：
-* `train.csv` 與 `test.csv`：標準化後的資料集。
-* `scaler.pkl`：保存的 Scikit-learn Scaler 物件。
-* `meta.ini`：紀錄目標欄位名稱與切分參數的配置檔。
+* **dataset (positional)**: Name of the dataset to use. Available options: `banknote`, `diabetes`, `ionosphere`.
+* **--test_size**: Proportion of the dataset used as the test set (default: `0.1`).
+* **--random_state**: Random seed for reproducibility. If not specified, a random seed is generated.
+
+#### 3. Description
+
+During this stage, feature values are standardized to stabilize numerical scales and facilitate subsequent estimation of class-conditional statistics. The dataset is split using **stratified sampling** to preserve class priors, ensuring consistency in posterior probability estimation.
+
+#### 4. Outputs
+
+A timestamped directory will be created under `splits/`, containing:
+
+* `train.csv` and `test.csv`: Preprocessed datasets
+* `scaler.pkl`: Fitted normalization object (Scikit-learn)
+* `meta.ini`: Metadata including target variable and split configuration
 
 ---
 
 ### Step 2: Model Training
 
-使用 `generate_model.py` 訓練 **Conditional Gaussian Network (CGN)** 模型。系統將根據指定的結構類型學習特徵間的依賴關係，並計算各節點在不同類別下的迴歸參數。
+The script `generate_model.py` trains a **Conditional Gaussian Network Classifier (CGNC)**, a generative probabilistic model that encodes feature dependencies through a directed acyclic graph (DAG).
 
-#### 1. 執行指令
+#### 1. Command
+
 ```bash
 python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 ```
 
-#### 2. 參數說明
-* **source_dir**：第一階段產生的資料切分目錄路徑。
-* **-s, --structure**：指定圖形結構類型：
-    * `NB` (Naive Bayes)：特徵間彼此獨立。
-    * `TAN` (Tree Augmented Naive Bayes)：基於互資訊（Mutual Information）的最大生成樹結構。
-    * `BAN` (Bayesian Augmented Naive Bayes)：利用 NOTEARS 演算法學習的有向無環圖（DAG）。
-* **-k, --max-parents**：僅適用於 `BAN`，限制每個節點的最大父節點數量。
-* **-o, --output_dir**：JSON 模型檔輸出目錄，預設為 `cgn_configs/`。
+#### 2. Arguments
 
-#### 3. 輸出成果
-生成的 JSON 檔案包含模型的所有權重、截距與標準差，作為後續反事實求解的依據。
+* **source_dir**: Path to the dataset split directory generated in Step 1.
+* **-s, --structure**: Structure type of the Bayesian network classifier:
+
+  * `NB` (Naive Bayes): Assumes conditional independence among features given the class label.
+  * `TAN` (Tree-Augmented Naive Bayes): Allows a tree-structured dependency among features based on class-conditional mutual information.
+  * `BAN` (Bayesian Augmented Naive Bayes): Learns a general DAG structure using the NOTEARS algorithm with an acyclicity constraint.
+* **-k, --max-parents**: (BAN only) Maximum number of parents per node.
+* **-o, --output_dir**: Output directory for model configuration files (default: `cgn_configs/`).
+
+#### 3. Description
+
+In the CGNC framework, each continuous feature is modeled using a **class-conditional linear Gaussian distribution**:
+
+[
+X_i \mid X_{P_i}, Y = c \sim \mathcal{N}(\mu_{i|c}, \sigma^2_{i|c}),
+]
+
+where the conditional mean is expressed as a linear function of its parent variables:
+
+[
+\mu_{i|c} = \sum_{j \in P_i} w_{ij}^{(c)} X_j + b_i^{(c)}.
+]
+
+This formulation captures conditional dependencies among features while maintaining tractable likelihood computation. The class variable acts as a parent of all feature nodes, consistent with the CGNC structure.
+
+#### 4. Outputs
+
+The trained model is exported as a JSON file containing:
+
+* Graph structure (DAG)
+* Class priors
+* Regression coefficients and intercepts
+* Conditional variances
+
+This configuration fully specifies the generative classifier used in counterfactual search.
 
 ---
 
 ### Step 3: Counterfactual Explanation
 
-使用 `run_search.py` 針對預測結果為負向（Label 0）的樣本進行求解。利用數學優化方法，在滿足預算限制的前提下，尋找能使預測翻轉為正向（Label 1）的最小特徵擾動。
+The script `run_search.py` performs **structure-aware and robust counterfactual search** based on the trained CGNC model.
 
-#### 1. 執行指令
+#### 1. Command
+
 ```bash
 python run_search.py <config_path> [options]
 ```
 
-#### 2. 參數說明
-* **config_path**：第二階段產生的模型 JSON 檔案路徑。
-* **-th, --threshold**：判定為正向類別的決策門檻，預設為 `0.5`。
-* **-b, --budget**：擾動預算（ $l_\infty$-norm 限制），預設為 `0.01`。
-* **-sec, --sections**：分段線性近似的區間數量，預設為 `20`。
-* **-rlx, --relaxed**：啟用鬆弛限制以加速優化求解。
-* **-v, --verbose**：顯示 Gurobi 優化器詳細求解進度。
+#### 2. Arguments
 
-#### 3. 技術實作說明
-* **樣本篩選**：系統會自動從測試集中提取預測機率低於門檻值的樣本進行實驗。
-* **強健性約束**：搜尋範圍受限於訓練集特徵的第 5 至 第 95 百分位數區間。
-* **數學優化**：核心求解器基於 Gurobi 建立，需確保存取權限（如 `gurobi.lic`）已正確配置。
+* **config_path**: Path to the CGNC model JSON file.
+* **-th, --threshold**: Classification threshold ( \tau ) for the positive class (default: `0.5`).
+* **-b, --budget**: Robustness budget ( \gamma ), defining the size of the uncertainty set (default: `0.01`).
+* **-sec, --sections**: Number of partitions for piecewise linear relaxation (default: `20`).
+* **-rlx, --relaxed**: Enable relaxation to accelerate optimization.
+* **-v, --verbose**: Enable detailed solver output (Gurobi).
+
+#### 3. Description
+
+This stage solves a **robust optimization problem** to generate counterfactual explanations.
+
+Given a factual instance ( x_{\text{fac}} ) such that:
+[
+P(Y=1 \mid x_{\text{fac}}) < \tau,
+]
+the goal is to find a minimal perturbation ( x ) that satisfies:
+[
+H(x) \geq \tau',
+]
+where ( H(x) ) is the log-relative likelihood.
+
+The optimization objective minimizes the distance:
+[
+d(x, x_{\text{fac}}) = |\Sigma_0^{-1/2}(x - x_{\text{fac}})|_p,
+]
+which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened space of class 0.
+
+---
+
+### Robustness Formulation
+
+To ensure stability under implementation uncertainty, the solution must satisfy:
+[
+H(x + \delta) \geq \tau', \quad \forall \delta \in \mathcal{U}*\gamma,
+]
+where the uncertainty set is defined as:
+[
+\mathcal{U}*\gamma = {\delta \mid |\delta|_{p,\Sigma_0^{-1/2}} \leq \gamma}.
+]
+
+This results in a **semi-infinite optimization problem**, which is solved using a **cutting-set procedure**:
+
+* The **Master Problem (MP)** optimizes over a finite set of adversarial scenarios
+* The **Adversarial Problem (AP)** identifies worst-case perturbations
+* The process iterates until convergence
+
+---
+
+### Optimization Details
+
+Due to feature dependencies in CGNC, the decision function becomes **nonconvex quadratic**. To enable tractable optimization:
+
+* The problem is reformulated as a **QCQP (Quadratically Constrained Quadratic Program)**
+* A **piecewise McCormick relaxation** is applied to linearize bilinear terms
+* The resulting formulation is solved as a **Mixed-Integer Linear Program (MILP)** using Gurobi
+
+This approach provides a balance between:
+
+* Global optimality guarantees (MILP)
+* Computational efficiency (QCQP baseline)
+
+---
+
+### Additional Notes
+
+* **Sample Selection**: Only test instances with ( P(Y=1|x) < \tau ) are selected.
+* **Search Domain**: Feature values are constrained within the 5th–95th percentile range of the training data.
+* **Solver Requirement**: Gurobi must be installed and properly licensed (`gurobi.lic`).
+
+---
+
+### Summary
+
+Unlike post-hoc counterfactual methods, this framework integrates:
+
+* **Structural consistency** via CGNC (feature dependencies encoded in a DAG)
+* **Distribution-aware distance metrics** via Mahalanobis whitening
+* **Robust recourse guarantees** via adversarial optimization
+
+This ensures that generated counterfactuals are not only minimal, but also **structurally coherent and robust to perturbations**.
+
+---
+
+如果你下一步想再進一步優化，我可以幫你做「論文對應 mapping 版 README」（例如每一段對應 Chapter 3 / 4 的哪個 formulation），那會更適合放在研究型 repo。
