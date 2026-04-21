@@ -181,13 +181,13 @@ which corresponds to a **Mahalanobis-$\ell_p$ norm** defined in the whitened spa
 To ensure stability under implementation uncertainty, the solution must satisfy:
 
 $$
-H(x + \delta) \geq \tau', \quad \forall \delta \in \mathcal{U}*\gamma,
+H(x + \delta) \geq \tau', \quad \forall \delta \in \mathcal{U}_\gamma,
 $$
 
 where the uncertainty set is defined as:
 
 $$
-\mathcal{U}*\gamma = \{ \delta \mid \lVert \delta \rVert_{p,\Sigma_0^{-1/2} \} \leq \gamma}.
+\mathcal{U}_\gamma = \{ \delta \mid \lVert \delta \rVert_{p,\Sigma_0^{-1/2} \} \leq \gamma}.
 $$
 
 This results in a **semi-infinite optimization problem**, which is solved using a **cutting-set procedure**:
