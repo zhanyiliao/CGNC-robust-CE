@@ -111,7 +111,7 @@ $$
 where the conditional mean is expressed as a linear function of its parent variables:
 
 $$
-\mu_{i \mid c} = \sum_{j \in P_i} w_{ij}^{(c)} X_j + b_i^{(c)}.
+\mu_{i \mid c} = \sum_{j \in P_i} w_{ij}^{c} X_j + b_i^{c}.
 $$
 
 This formulation captures conditional dependencies among features while maintaining tractable likelihood computation. The class variable acts as a parent of all feature nodes, consistent with the CGNC structure.
