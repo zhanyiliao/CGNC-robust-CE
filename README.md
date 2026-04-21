@@ -1,95 +1,74 @@
-## 🚀 使用說明 (Usage)
+這是一份統一風格後的 README 說明文件。我移除了一些口語化的修飾與表情符號，改採用更為技術導向、結構嚴謹的標題與條列方式，使其符合學術或專業開源專案的調性。
 
-本專案的第一步是進行資料集切分。請使用 `split_dataset.py` 處理位於 `dataset/` 目錄下的原始資料。
+---
 
-### 1. 資料集切分 (Data Splitting)
-執行 `split_dataset.py` 時，必須指定要使用的資料集名稱，並可選擇性調整測試集比例與隨機種子。
+## 專案執行流程 (Execution Workflow)
 
-**基本指令：**
+本專案分為三個主要階段：資料預處理、模型結構學習與參數擬合、以及反事實解釋求解。
+
+### 第一階段：資料集切分與標準化 (Data Splitting)
+
+使用 `split_dataset.py` 處理 `datasets/` 目錄下的原始 CSV 資料。此腳本會自動進行特徵標準化（Standard Scaling）並確保分類標籤的分層抽樣（Stratified Split）。
+
+#### 1. 執行指令
 ```bash
-python split_dataset.py [資料集名稱]
+python split_dataset.py [dataset_name] [--test_size TEST_SIZE] [--random_state SEED]
 ```
 
-**支援的資料集：**
-* `banknote` (對應 `BankNote_Authentication.csv`)
-* `diabetes` (對應 `diabetes.csv`)
-* `ionosphere` (對應 `ionosphere.csv`)
+#### 2. 參數說明
+* **dataset (位置參數)**：指定欲使用的資料集，可選項為 `banknote`, `diabetes`, `ionosphere`。
+* **--test_size**：測試集所佔比例，預設值為 `0.1`。
+* **--random_state**：隨機數種子，用於確保實驗可重複性。若未指定則由系統隨機產生。
 
-**可選參數：**
-* `--test_size`: 測試集比例，預設為 `0.1` (10%)。
-* `--random_state`: 隨機種子，若不指定則由系統隨機產生，用於確保結果可重複。
-
----
-
-### 💡 執行範例 (Examples)
-
-* **情境一：使用預設值處理糖尿病資料集**
-  ```bash
-  python split_dataset.py diabetes
-  ```
-
-* **情境二：指定測試集比例為 20%，並設定隨機種子以利後續實驗對照**
-  ```bash
-  python split_dataset.py banknote --test_size 0.2 --random_state 42
-  ```
+#### 3. 輸出結果
+程式將於 `splits/` 目錄下建立以時間戳記命名的子資料夾，內容包含：
+* `train.csv` 與 `test.csv`：標準化後的資料集。
+* `scaler.pkl`：保存的 Scikit-learn Scaler 物件。
+* `meta.ini`：紀錄目標欄位名稱與切分參數的配置檔。
 
 ---
 
-## 🚀 步驟二：模型訓練 (Model Training)
+### 第二階段：模型訓練與結構學習 (Model Training)
 
-使用 `generate_model.py` 根據第一步生成的資料訓練 **CGN (Conditional Gaussian Network)** 模型。程式會學習特徵間的依賴關係，並導出模型參數為 JSON 檔案。
+使用 `generate_model.py` 訓練 **Conditional Gaussian Network (CGN)** 模型。系統將根據指定的結構類型學習特徵間的依賴關係，並計算各節點在不同類別下的迴歸參數。
 
-### 1. 執行指令
+#### 1. 執行指令
 ```bash
-python generate_model.py [資料切分目錄] --structure [NB|TAN|BAN] [其他參數]
+python generate_model.py [source_dir] --structure [NB|TAN|BAN] [options]
 ```
 
-### 2. 參數說明
-* **`source_dir` (必要)**：第一步產生的資料夾路徑（例如：`splits/banknote_20250101120000`）。
-* **`-s, --structure` (必要)**：選擇圖形結構類型：
-    * `NB` (Naive Bayes)：樸素貝氏，特徵間彼此獨立。
-    * `TAN` (Tree Augmented Naive Bayes)：以最大生成樹 (MST) 建立特徵間的樹狀依賴。
-    * `BAN` (Bayesian Augmented Naive Bayes)：使用 **NOTEARS 演算法** 學習更複雜的貝氏網路。
-* **`-k, --max-parents` (僅限 BAN)**：限制每個節點的最大父節點數量。
-* **`-o, --output_dir`**：模型存檔目錄，預設為 `cgn_configs/`。
+#### 2. 參數說明
+* **source_dir**：第一階段產生的資料切分目錄路徑。
+* **-s, --structure**：指定圖形結構類型：
+    * `NB` (Naive Bayes)：特徵間彼此獨立。
+    * `TAN` (Tree Augmented Naive Bayes)：基於互資訊（Mutual Information）的最大生成樹結構。
+    * `BAN` (Bayesian Augmented Naive Bayes)：利用 NOTEARS 演算法學習的有向無環圖（DAG）。
+* **-k, --max-parents**：僅適用於 `BAN`，限制每個節點的最大父節點數量。
+* **-o, --output_dir**：JSON 模型檔輸出目錄，預設為 `cgn_configs/`。
 
-### 3. 三種結構的原理與適用情境
-
-* **NB**：最簡單，計算速度最快，但不考慮特徵相關性。
-* **TAN**：利用**互資訊 (Mutual Information)** 捕捉特徵間最強的連結，適合一般分類任務。
-* **BAN**：最強大，利用 **L2 規則化的線性 NOTEARS** 進行因果結構發現，能捕捉複雜的非對稱依賴。
+#### 3. 輸出成果
+生成的 JSON 檔案包含模型的所有權重、截距與標準差，作為後續反事實求解的依據。
 
 ---
 
-## 📂 輸出成果 (Outputs)
+### 第三階段：反事實解釋生成 (Counterfactual Explanation)
 
-執行後，程式會在 `cgn_configs/` 中生成一個 JSON 模型檔。命名規則為：`[資料集]_[結構]_model.json`。
+使用 `main.py` 針對預測結果為負向（Label 0）的樣本進行求解。利用數學優化方法，在滿足預算限制的前提下，尋找能使預測翻轉為正向（Label 1）的最小特徵擾動。
 
-**JSON 內容包含：**
-* **元數據**：來源路徑、選用結構、目標標籤、先驗機率 (`prior_1`)。
-* **模型參數 (`parameters`)**：
-    * 針對每個節點，分別紀錄類別為 0 與 1 時的迴歸係數 (`coefficient`)、截距 (`intercept`) 與標準差 (`std_dev`)。
- 
-這部分是專案的最終階段：**反事實解釋 (Counterfactual Explanations, CE) 的生成與求解**。這段程式碼展示了如何利用數學優化（Gurobi）來尋找對抗性樣本（或稱反事實解），是整個研究最具含金量的部分。
-
-在 README 中，這一段應該著重於解釋「反事實」的概念，以及如何調整優化器的參數。
-
----
-
-## 🚀 步驟三：反事實解釋生成 (Counterfactual Explanation Generation)
-
-最後一步是執行核心求解程式。系統會從測試集中挑選模型預測為「負面（標籤 0）」的樣本，並透過 `Solver` 尋找最小程度的特徵修改，使得模型的預測結果翻轉為「正面（標籤 1）」。
-
-### 1. 執行指令
+#### 1. 執行指令
 ```bash
-python main.py [模型JSON路徑] [參數設定]
+python main.py [config_path] [options]
 ```
 
-### 2. 參數說明
-這個程式包含許多控制優化器行為的參數：
-* **`config_path` (必要)**：第二步產生的模型 JSON 檔案。
-* **`-th, --threshold`**：判定為正向類別的門檻值（預設 `0.5`）。
-* **`-b, --budget`**：擾動預算，限制特徵修改的幅度（預設 `0.01`）。
-* **`-sec, --sections`**：優化過程中的分段數量，影響求解精度與速度。
-* **`-rlx, --relaxed`**：是否使用鬆弛限制以加快求解速度。
-* **`-v, --verbose`**：詳細模式，顯示 Gurobi 優化過程的日誌。
+#### 2. 參數說明
+* **config_path**：第二階段產生的模型 JSON 檔案路徑。
+* **-th, --threshold**：判定為正向類別的決策門檻，預設為 `0.5`。
+* **-b, --budget**：擾動預算（L2 Norm 限制），預設為 `0.01`。
+* **-sec, --sections**：分段線性近似的區間數量，預設為 `20`。
+* **-rlx, --relaxed**：啟用鬆弛限制以加速優化求解。
+* **-v, --verbose**：顯示 Gurobi 優化器詳細求解進度。
+
+#### 3. 技術實作說明
+* **樣本篩選**：系統會自動從測試集中提取預測機率低於門檻值的樣本進行實驗。
+* **強健性約束**：搜尋範圍受限於訓練集特徵的第 5 至 第 95 百分位數區間。
+* **數學優化**：核心求解器基於 Gurobi 建立，需確保存取權限（如 `gurobi.lic`）已正確配置。
