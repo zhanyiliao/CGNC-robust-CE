@@ -242,13 +242,3 @@ if __name__ == '__main__':
 
     x = [[0, 0], [1, 1], joint_mean]
     print('prediction:', cgn.predict(x))
-    
-    # print(gbc.predict([0.7, 0.1, -0.1, 0.2, 0.5]))
-    # gbc.export('model_config/test.json')
-
-    '''
-    pos = nx.spring_layout(dag)
-    nx.draw(dag, pos, with_labels=True, arrows=True, node_color='lightblue', edge_color='gray')
-    plt.title("Random DAG")
-    plt.show()
-    '''
