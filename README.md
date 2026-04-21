@@ -4,6 +4,53 @@ This project consists of three main stages: data preprocessing, model structure 
 
 ---
 
+### Step 0: Environment Setup
+
+Before running the pipeline, ensure that the required environment and dependencies are properly configured.
+
+#### 1. Python Version
+
+This project is tested with:
+
+```
+Python 3.12
+```
+
+#### 2. Install Dependencies
+
+All required packages are specified in `requirements.txt`. Install them using:
+
+```bash
+pip install -r requirements.txt
+```
+
+#### 3. Gurobi Setup (Required)
+
+This project relies on the **Gurobi Optimizer** to solve the underlying optimization problems, including both MILP (via piecewise McCormick relaxation) and nonconvex QCQP formulations.
+
+A valid Gurobi license is required:
+
+1. Install Gurobi (version ≥ 12.0.1)
+2. Obtain a license file (`gurobi.lic`)
+3. Configure the license path, for example:
+
+```bash
+export GRB_LICENSE_FILE=/path/to/gurobi.lic
+```
+
+To verify the installation:
+
+```bash
+python -c "import gurobipy as gp; print(gp.gurobi.version())"
+```
+
+#### 4. Notes
+
+* The `notears` dependency is pinned to a specific Git commit to ensure reproducible structure learning results.
+* Gurobi is essential for Step 3 (counterfactual search). Without a valid license, the optimization process will not execute.
+
+---
+
 ### Step 1: Data Splitting
 
 The script `split_dataset.py` is used to process raw CSV datasets located in the `datasets/` directory. This step performs data normalization and prepares the dataset for subsequent probabilistic modeling and distance-based optimization.
