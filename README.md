@@ -26,9 +26,7 @@ pip install -r requirements.txt
 
 ### 3. Gurobi Setup (Required)
 
-This project relies on the **Gurobi Optimizer** to solve the underlying optimization problems, including both MILP (via piecewise McCormick relaxation) and nonconvex QCQP formulations.
-
-A valid Gurobi license is required:
+This project relies on the **Gurobi Optimizer** to solve the underlying optimization problems. A valid Gurobi license is required:
 
 1. Install Gurobi (version ≥ 12.0.1)
 2. Obtain a license file (`gurobi.lic`)
@@ -144,8 +142,8 @@ python run_search.py <config_path> [options]
 ### 2. Arguments
 
 * **config_path**: Path to the CGNC model JSON file.
-* **-th, --threshold**: Classification threshold ( \tau ) for the positive class (default: `0.5`).
-* **-b, --budget**: Robustness budget ( \gamma ), defining the size of the uncertainty set (default: `0.01`).
+* **-th, --threshold**: Classification threshold $\tau$ for the positive class (default: `0.5`).
+* **-b, --budget**: Robustness budget $\gamma$, defining the size of the uncertainty set (default: `0.01`).
 * **-sec, --sections**: Number of partitions for piecewise linear relaxation (default: `20`).
 * **-rlx, --relaxed**: Enable relaxation to accelerate optimization.
 * **-v, --verbose**: Enable detailed solver output (Gurobi).
@@ -154,19 +152,19 @@ python run_search.py <config_path> [options]
 
 This stage solves a **robust optimization problem** to generate counterfactual explanations.
 
-Given a factual instance ( x_{\text{fac}} ) such that:
+Given a factual instance $x_{\text{fac}}$ such that:
 
 $$
 P(Y=1 \mid x_{\text{fac}}) < \tau,
 $$
 
-the goal is to find a minimal perturbation ( x ) that satisfies:
+the goal is to find a minimal perturbation $x$ that satisfies:
 
 $$
 H(x) \geq \tau',
 $$
 
-where ( H(x) ) is the log-relative likelihood.
+where $H(x)$ is the log-relative likelihood.
 
 The optimization objective minimizes the distance:
 
@@ -174,7 +172,7 @@ $$
 d(x, x_{\text{fac}}) = |\Sigma_0^{-1/2}(x - x_{\text{fac}})|_p,
 $$
 
-which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened space of class 0.
+which corresponds to a **Mahalanobis-$\ell_p$ norm** defined in the whitened space of class $0$.
 
 ---
 
@@ -217,7 +215,7 @@ This approach provides a balance between:
 
 ## Additional Notes
 
-* **Sample Selection**: Only test instances with ( P(Y=1|x) < \tau ) are selected.
+* **Sample Selection**: Only test instances with $P(Y=1|x) < \tau$ are selected.
 * **Search Domain**: Feature values are constrained within the 5th–95th percentile range of the training data.
 * **Solver Requirement**: Gurobi must be installed and properly licensed (`gurobi.lic`).
 
