@@ -59,7 +59,7 @@ python run_search.py [config_path] [options]
 #### 2. 參數說明
 * **config_path**：第二階段產生的模型 JSON 檔案路徑。
 * **-th, --threshold**：判定為正向類別的決策門檻，預設為 `0.5`。
-* **-b, --budget**：擾動預算（$l_2$ Norm 限制），預設為 `0.01`。
+* **-b, --budget**：擾動預算（ $l_2$ Norm 限制），預設為 `0.01`。
 * **-sec, --sections**：分段線性近似的區間數量，預設為 `20`。
 * **-rlx, --relaxed**：啟用鬆弛限制以加速優化求解。
 * **-v, --verbose**：顯示 Gurobi 優化器詳細求解進度。
