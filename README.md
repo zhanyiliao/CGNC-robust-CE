@@ -169,7 +169,7 @@ where $H(x)$ is the log-relative likelihood.
 The optimization objective minimizes the distance:
 
 $$
-d(x, x_{\text{fac}}) = |\Sigma_0^{-1/2}(x - x_{\text{fac}})|_p,
+d(x, x_{\text{fac}}) = \lVert \Sigma_0^{-1/2}(x - x_{\text{fac}}) \rVert_p,
 $$
 
 which corresponds to a **Mahalanobis-$\ell_p$ norm** defined in the whitened space of class $0$.
