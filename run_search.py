@@ -69,9 +69,6 @@ if __name__ == '__main__':
     for ind in indices[:25]:
 
         factual = X_test[ind]
-
-        # print(factual)
-        # print(cgn.predict(factual))
     
         solver = Solver(cgn, license_path='gurobi.lic')
         c_factuals, radius_ratio, runtime, mp_obj, ap_obj = solver.solve(factual,
@@ -84,7 +81,7 @@ if __name__ == '__main__':
                                                                          relaxed=args.relaxed,
                                                                          sections=args.sections,
                                                                          verbose=args.verbose)
-        # print(c_factuals[-1])
+
         result[0].append(runtime)
         result[1].append(len(c_factuals))
         result[2].append(radius_ratio)
@@ -93,9 +90,4 @@ if __name__ == '__main__':
         for r in result:
             print(r)
         
-        # time.sleep(5)
-
-    # with open('diabetes_BAN.txt', 'w') as f:
-    #     for r in result:
-    #         f.write(str(r))
-    #         f.write('\n')
+        time.sleep(1)
