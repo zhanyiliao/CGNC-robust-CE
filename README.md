@@ -1,14 +1,14 @@
-## Execution Workflow
+# Execution Workflow
 
 This project consists of three main stages: data preprocessing, model structure learning and parameter estimation, and robust counterfactual explanation.
 
 ---
 
-### Step 0: Environment Setup
+## Step 0: Environment Setup
 
 Before running the pipeline, ensure that the required environment and dependencies are properly configured.
 
-#### 1. Python Version
+### 1. Python Version
 
 This project is tested with:
 
@@ -16,7 +16,7 @@ This project is tested with:
 Python 3.12
 ```
 
-#### 2. Install Dependencies
+### 2. Install Dependencies
 
 All required packages are specified in `requirements.txt`. Install them using:
 
@@ -24,7 +24,7 @@ All required packages are specified in `requirements.txt`. Install them using:
 pip install -r requirements.txt
 ```
 
-#### 3. Gurobi Setup (Required)
+### 3. Gurobi Setup (Required)
 
 This project relies on the **Gurobi Optimizer** to solve the underlying optimization problems, including both MILP (via piecewise McCormick relaxation) and nonconvex QCQP formulations.
 
@@ -44,34 +44,34 @@ To verify the installation:
 python -c "import gurobipy as gp; print(gp.gurobi.version())"
 ```
 
-#### 4. Notes
+### 4. Notes
 
 * The `notears` dependency is pinned to a specific Git commit to ensure reproducible structure learning results.
 * Gurobi is essential for Step 3 (counterfactual search). Without a valid license, the optimization process will not execute.
 
 ---
 
-### Step 1: Data Splitting
+## Step 1: Data Splitting
 
 The script `split_dataset.py` is used to process raw CSV datasets located in the `datasets/` directory. This step performs data normalization and prepares the dataset for subsequent probabilistic modeling and distance-based optimization.
 
-#### 1. Command
+### 1. Command
 
 ```bash
 python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state SEED]
 ```
 
-#### 2. Arguments
+### 2. Arguments
 
 * **dataset (positional)**: Name of the dataset to use. Available options: `banknote`, `diabetes`, `ionosphere`.
 * **--test_size**: Proportion of the dataset used as the test set (default: `0.1`).
 * **--random_state**: Random seed for reproducibility. If not specified, a random seed is generated.
 
-#### 3. Description
+### 3. Description
 
 During this stage, feature values are standardized to stabilize numerical scales and facilitate subsequent estimation of class-conditional statistics. The dataset is split using **stratified sampling** to preserve class priors, ensuring consistency in posterior probability estimation.
 
-#### 4. Outputs
+### 4. Outputs
 
 A timestamped directory will be created under `splits/`, containing:
 
@@ -81,17 +81,17 @@ A timestamped directory will be created under `splits/`, containing:
 
 ---
 
-### Step 2: Model Training
+## Step 2: Model Training
 
 The script `generate_model.py` trains a **Conditional Gaussian Network Classifier (CGNC)**, a generative probabilistic model that encodes feature dependencies through a directed acyclic graph (DAG).
 
-#### 1. Command
+### 1. Command
 
 ```bash
 python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 ```
 
-#### 2. Arguments
+### 2. Arguments
 
 * **source_dir**: Path to the dataset split directory generated in Step 1.
 * **-s, --structure**: Structure type of the Bayesian network classifier:
@@ -102,7 +102,7 @@ python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 * **-k, --max-parents**: (BAN only) Maximum number of parents per node.
 * **-o, --output_dir**: Output directory for model configuration files (default: `cgn_configs/`).
 
-#### 3. Description
+### 3. Description
 
 In the CGNC framework, each continuous feature is modeled using a **class-conditional linear Gaussian distribution**:
 
@@ -118,7 +118,7 @@ $$
 
 This formulation captures conditional dependencies among features while maintaining tractable likelihood computation. The class variable acts as a parent of all feature nodes, consistent with the CGNC structure.
 
-#### 4. Outputs
+### 4. Outputs
 
 The trained model is exported as a JSON file containing:
 
@@ -131,17 +131,17 @@ This configuration fully specifies the generative classifier used in counterfact
 
 ---
 
-### Step 3: Counterfactual Explanation
+## Step 3: Counterfactual Explanation
 
 The script `run_search.py` performs **structure-aware and robust counterfactual search** based on the trained CGNC model.
 
-#### 1. Command
+### 1. Command
 
 ```bash
 python run_search.py <config_path> [options]
 ```
 
-#### 2. Arguments
+### 2. Arguments
 
 * **config_path**: Path to the CGNC model JSON file.
 * **-th, --threshold**: Classification threshold ( \tau ) for the positive class (default: `0.5`).
@@ -150,7 +150,7 @@ python run_search.py <config_path> [options]
 * **-rlx, --relaxed**: Enable relaxation to accelerate optimization.
 * **-v, --verbose**: Enable detailed solver output (Gurobi).
 
-#### 3. Description
+### 3. Description
 
 This stage solves a **robust optimization problem** to generate counterfactual explanations.
 
@@ -178,7 +178,7 @@ which corresponds to a **Mahalanobis-( \ell_p ) norm** defined in the whitened s
 
 ---
 
-### Robustness Formulation
+## Robustness Formulation
 
 To ensure stability under implementation uncertainty, the solution must satisfy:
 
@@ -200,7 +200,7 @@ This results in a **semi-infinite optimization problem**, which is solved using 
 
 ---
 
-### Optimization Details
+## Optimization Details
 
 Due to feature dependencies in CGNC, the decision function becomes **nonconvex quadratic**. To enable tractable optimization:
 
@@ -215,7 +215,7 @@ This approach provides a balance between:
 
 ---
 
-### Additional Notes
+## Additional Notes
 
 * **Sample Selection**: Only test instances with ( P(Y=1|x) < \tau ) are selected.
 * **Search Domain**: Feature values are constrained within the 5th–95th percentile range of the training data.
@@ -223,7 +223,7 @@ This approach provides a balance between:
 
 ---
 
-### Summary
+## Summary
 
 Unlike post-hoc counterfactual methods, this framework integrates:
 
