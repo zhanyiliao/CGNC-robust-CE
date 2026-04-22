@@ -61,9 +61,9 @@ python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state S
 
 ### 2. Arguments
 
-* **dataset (positional)**: Name of the dataset to use. Available options: `banknote`, `diabetes`, `ionosphere`.
+* **dataset** (positional): Name of the dataset to use. Available options: `banknote`, `diabetes`, `ionosphere`.
 * **--test_size**: Proportion of the dataset used as the test set (default: `0.1`).
-* **--random_state**: Random seed for reproducibility. If not specified, a random seed is generated.
+* **--random_state**: Random seed for reproducibility. If not specified, a seed is randomly generated.
 
 ### 3. Description
 
@@ -91,9 +91,8 @@ python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
 
 ### 2. Arguments
 
-* **source_dir**: Path to the dataset split directory generated in Step 1.
-* **-s, --structure**: Structure type of the Bayesian network classifier:
-
+* **source_dir** (positional): Path to the dataset split directory generated in Step 1.
+* **-s, --structure** (requried): Structure type of the Bayesian network classifier:
   * `NB` (Naive Bayes): Assumes conditional independence among features given the class label.
   * `TAN` (Tree-Augmented Naive Bayes): Allows a tree-structured dependency among features based on class-conditional mutual information.
   * `BAN` (Bayesian Augmented Naive Bayes): Learns a general DAG structure using the NOTEARS algorithm with an acyclicity constraint.
@@ -141,7 +140,7 @@ python run_search.py <config_path> [options]
 
 ### 2. Arguments
 
-* **config_path**: Path to the CGNC model JSON file.
+* **config_path** (positional): Path to the CGNC model JSON file.
 * **-th, --threshold**: Classification threshold $\tau$ for the positive class (default: `0.5`).
 * **-b, --budget**: Robustness budget $\gamma$, defining the size of the uncertainty set (default: `0.01`).
 * **-sec, --sections**: Number of partitions for piecewise linear relaxation (default: `20`).
