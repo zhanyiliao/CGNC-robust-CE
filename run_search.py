@@ -17,23 +17,23 @@ def parse_args():
     parser = argparse.ArgumentParser(description='')
 
     parser.add_argument('config_path', type=Path,
-                        help='')
+                        help='path to the CGNC model JSON file')
     parser.add_argument('-th', '--threshold', type=float, default=0.5,
-                        help='')
+                        help='decision threshold for the positive class (default: 0.5)')
     parser.add_argument('-b', '--budget', type=float, default=0.01,
-                        help='')
+                        help='robustness budget defining the uncertainty set radius (default: 0.01)')
     parser.add_argument('-tol', '--tolerance', type=float, default=1e-3,
-                        help='')
+                        help='convergence tolerance level for the cutting-set procedure (default: 1e-3)')
     parser.add_argument('-s', '--shrink_rate', type=float, default=0.5,
-                        help='')
+                        help='contraction factor for bound tightening in piecewise relaxation (default: 0.5).')
     parser.add_argument('-rlx', '--relaxed', action='store_true',
-                        help='')
+                        help='enable piecewise McCormick relaxation')
     parser.add_argument('-sec', '--sections', type=int, default=20,
-                        help='')
+                        help='number of partitions for piecewise McCormick relaxation (default: 20)')
     parser.add_argument('-r', '--random_state', type=int, default=42,
-                        help='')
+                        help='random seed for selecting a factual instance (default: 42)')
     parser.add_argument('-v', '--verbose', action='store_true',
-                        help='')
+                        help='enable detailed Gurobi solver output')
 
     args = parser.parse_args()
 
