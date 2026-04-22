@@ -70,7 +70,7 @@ if __name__ == '__main__':
 
         factual = X_test[ind]
     
-        solver = Solver(cgn, license_path='gurobi.lic')
+        solver = Solver(cgn, license_path=None)
         c_factuals, radius_ratio, runtime, mp_obj, ap_obj = solver.solve(factual,
                                                                          threshold=args.threshold,
                                                                          budget=args.budget,
