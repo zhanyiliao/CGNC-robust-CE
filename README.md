@@ -197,7 +197,7 @@ $$
 where the uncertainty set is defined as:
 
 $$
-\mathcal{U}_\gamma = \\{ \delta \mid \lVert \delta \rVert_{p, \Sigma_0^{-1/2}} \\} \leq \gamma.
+\mathcal{U}_\gamma = \\{ \delta \mid \lVert \delta \rVert_{p, \Sigma_0^{-1/2}} \leq \gamma \\} .
 $$
 
 This results in a **semi-infinite optimization problem**, which is solved using a **cutting-set procedure**:
