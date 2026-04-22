@@ -73,9 +73,9 @@ During this stage, feature values are standardized to stabilize numerical scales
 
 A timestamped directory will be created under `splits/`, containing:
 
-* `train.csv` and `test.csv`: Preprocessed datasets
-* `scaler.pkl`: Fitted normalization object (Scikit-learn)
-* `meta.ini`: Metadata including target variable and split configuration
+* `train.csv` and `test.csv`: Preprocessed datasets.
+* `scaler.pkl`: Fitted normalization object (Scikit-learn).
+* `meta.ini`: Metadata including target variable and split configuration.
 
 ---
 
@@ -218,8 +218,8 @@ To obtain theoretical guarantees, we further apply a **piecewise McCormick relax
 
 In practice, this introduces a trade-off:
 
-* The **QCQP formulation** is significantly more efficient and scalable, but does not guarantee global optimality.
-* The **MILP formulation** provides global optimality guarantees, but incurs substantially higher computational cost due to the introduction of integer variables.
+* The **QCQP-based formulation** is significantly more efficient and scalable, but does not guarantee global optimality.
+* The **MILP-based formulation** provides global optimality guarantees, but incurs substantially higher computational cost due to the introduction of integer variables.
 
 ---
 
