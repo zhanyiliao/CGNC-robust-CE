@@ -96,7 +96,7 @@ python generate_model.py <source_dir> --structure <NB|TAN|BAN> [options]
   * `NB` (Naive Bayes): Assumes conditional independence among features given the class label.
   * `TAN` (Tree-Augmented Naive Bayes): Allows a tree-structured dependency among features based on class-conditional mutual information.
   * `BAN` (Bayesian Augmented Naive Bayes): Learns a general DAG structure using the NOTEARS algorithm with an acyclicity constraint.
-* **-k, --max-parents**: (BAN only) Maximum number of parents per node.
+* **-k, --max-parents**: (--structure BAN only) Maximum number of parents per node.
 * **-o, --output_dir**: Output directory for model configuration files (default: `cgn_configs/`).
 
 ### 3. Description
@@ -140,12 +140,15 @@ python run_search.py <config_path> [options]
 
 ### 2. Arguments
 
-* **config_path** (positional): Path to the CGNC model JSON file.
-* **-th, --threshold**: Classification threshold $\tau$ for the positive class (default: `0.5`).
-* **-b, --budget**: Robustness budget $\gamma$, defining the size of the uncertainty set (default: `0.01`).
-* **-sec, --sections**: Number of partitions for piecewise linear relaxation (default: `20`).
-* **-rlx, --relaxed**: Enable relaxation to accelerate optimization.
-* **-v, --verbose**: Enable detailed solver output (Gurobi).
+* **config_path (positional)**: Path to the CGNC model JSON file.
+* **-th, --threshold**: Decision threshold $\tau$ for the positive class (default: 0.5).
+* **-b, --budget**: Robustness budget $\gamma$, defining the radius of the uncertainty set (default: 0.01).
+* **-tol, --tolerance**: Convergence tolerance $\varphi$ for the cutting-set procedure; iteration stops when the maximum violation is below this value (default: 1e-3).
+* **-s, --shrink_rate**: (-rlx only) Contraction factor for bound tightening in piecewise relaxation (default: 0.5).
+* **-rlx, --relaxed**: Enable piecewise McCormick relaxation (QCQP -> MILP).
+* **-sec, --sections**: (-rlx only) Number of partitions for piecewise McCormick relaxation (default: 20).
+* **-r, --random_state**: Random seed for selecting a negative test instance.
+* **-v, --verbose**: Enable detailed Gurobi solver output.
 
 ### 3. Description
 
