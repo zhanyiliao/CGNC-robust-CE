@@ -13,10 +13,27 @@ class Solver:
 
     def __init__(self, gbc, license_path=None):
 
+        self._license_path = None
+
         if license_path is not None:
-            self._license_path = Path(license_path)
-            if not self._license_path.is_file():
+            
+            path = Path(license_path)
+            if not path.is_file():
                 raise ValueError('The specified license file \"%s\" does not exist or is not a valid file.' % license_path)
+            self._license_path = path
+    
+        else:
+            
+            env_path = os.getenv("GRB_LICENSE_FILE")
+            if env_path:
+                path = Path(env_path)
+                if path.is_file():
+                    self._license_path = path
+    
+            if self._license_path is None:
+                local_path = Path("gurobi.lic")
+                if local_path.is_file():
+                    self._license_path = local_path
 
         self._nodes = gbc.nodes
         self._num = len(self._nodes)
