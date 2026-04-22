@@ -176,7 +176,7 @@ $$
 
 which corresponds to a **Mahalanobis-$\ell_p$ norm** defined in the whitened space of class $0$.
 
-In this implementation, we fix ( p = \infty ), resulting in a Mahalanobis-( \ell_\infty ) norm. This choice aligns with the experimental setting in the paper and enables the uncertainty set to be expressed as linear constraints in the optimization model.
+In this implementation, we fix $p=\infty$, resulting in a Mahalanobis-$\ell_\infty$ norm. This choice aligns with the experimental setting in the paper and enables the uncertainty set to be expressed as linear constraints in the optimization model.
 
 ---
 
