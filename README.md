@@ -178,6 +178,12 @@ which corresponds to a **Mahalanobis-$\ell_p$ norm** defined in the whitened spa
 
 In this implementation, we fix $p=\infty$, resulting in a Mahalanobis-$\ell_\infty$ norm. This choice aligns with the experimental setting in the paper and enables the uncertainty set to be expressed as linear constraints in the optimization model.
 
+### 4. Notes
+
+* **Sample Selection**: Only test instances with $P(Y = 1 \mid x) < \tau$ are selected.
+* **Search Domain**: Feature values are constrained within the 5th–95th percentile range of the training data.
+* **Solver Requirement**: Gurobi must be installed and properly licensed (`gurobi.lic`).
+
 ---
 
 ## Robustness Formulation
@@ -204,24 +210,16 @@ This results in a **semi-infinite optimization problem**, which is solved using 
 
 ## Optimization Details
 
-Due to feature dependencies in CGNC, the decision function becomes **nonconvex quadratic**. To enable tractable optimization:
+Due to feature dependencies in CGNC, the resulting optimization problem naturally takes the form of a **nonconvex QCQP (Quadratically Constrained Quadratic Program)**.
 
-* The problem is reformulated as a **QCQP (Quadratically Constrained Quadratic Program)**
-* A **piecewise McCormick relaxation** is applied to linearize bilinear terms
-* The resulting formulation is solved as a **Mixed-Integer Linear Program (MILP)** using Gurobi
+Such problems do not, in general, guarantee global optimality. While modern solvers (e.g., Gurobi) can handle the QCQP formulation directly, the obtained solutions may be locally optimal.
 
-This approach provides a balance between:
+To obtain theoretical guarantees, we further apply a **piecewise McCormick relaxation**, which transforms the original nonconvex problem into a **Mixed-Integer Linear Program (MILP)**. This reformulation enables global optimality guarantees under the relaxed model.
 
-* Global optimality guarantees (MILP)
-* Computational efficiency (QCQP baseline)
+In practice, this introduces a trade-off:
 
----
-
-## Additional Notes
-
-* **Sample Selection**: Only test instances with $P(Y = 1 \mid x) < \tau$ are selected.
-* **Search Domain**: Feature values are constrained within the 5th–95th percentile range of the training data.
-* **Solver Requirement**: Gurobi must be installed and properly licensed (`gurobi.lic`).
+* The **QCQP formulation** is significantly more efficient and scalable, but does not guarantee global optimality.
+* The **MILP formulation** provides global optimality guarantees, but incurs substantially higher computational cost due to the introduction of integer variables.
 
 ---
 
