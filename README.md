@@ -56,7 +56,7 @@ The script `split_dataset.py` is used to process raw CSV datasets located in the
 ### 1. Command
 
 ```bash
-python split_dataset.py <dataset_name> [--test_size TEST_SIZE] [--random_state SEED]
+python split_dataset.py <dataset> [--test_size TEST_SIZE] [--random_state SEED]
 ```
 
 ### 2. Arguments
